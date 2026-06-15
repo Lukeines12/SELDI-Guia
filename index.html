@@ -1,0 +1,572 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SENAI - Sistemas Eletrônicos Digitais</title>
+<style>
+  :root {
+    --green: #00ff88;
+    --blue: #00c8ff;
+    --purple: #7c3aed;
+    --dark: #0a0e1a;
+    --dark2: #111827;
+    --dark3: #1a2235;
+    --card: #141c2e;
+    --text: #e2e8f0;
+    --muted: #8892a4;
+  }
+  @import url('https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap');
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body { background: var(--dark); color: var(--text); font-family: 'Segoe UI', system-ui, sans-serif; overflow-x: hidden; }
+
+  /* NAV */
+  nav {
+    position: fixed; top: 0; width: 100%; z-index: 100;
+    background: rgba(10,14,26,0.85); backdrop-filter: blur(12px);
+    border-bottom: 1px solid rgba(0,255,136,0.1);
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 1rem 2rem;
+  }
+  .logo { font-size: 1.2rem; font-weight: 700; color: var(--green); letter-spacing: 1px; }
+  .logo span { color: var(--blue); }
+  nav ul { display: flex; gap: 2rem; list-style: none; }
+  nav ul a { color: var(--muted); text-decoration: none; font-size: 0.9rem; transition: color .3s; }
+  nav ul a:hover { color: var(--green); }
+
+  /* HERO */
+  .hero {
+    min-height: 100vh; display: flex; flex-direction: column;
+    align-items: center; justify-content: center; text-align: center;
+    padding: 6rem 2rem 4rem;
+    background: radial-gradient(ellipse at 50% 0%, rgba(0,200,255,0.08) 0%, transparent 70%),
+                radial-gradient(ellipse at 80% 80%, rgba(0,255,136,0.06) 0%, transparent 60%);
+    position: relative; overflow: hidden;
+  }
+  .hero-bg-knight {
+    position: absolute; inset: 0; width: 100%; height: 100%;
+    background-image: url('data:image/jpeg;base64,KNIGHT_BASE64');
+    background-size: cover; background-position: center top;
+    opacity: 0.18;
+    mix-blend-mode: screen;
+    pointer-events: none; z-index: 0;
+  }
+  .hero::before {
+    content: '';
+    position: absolute; inset: 0;
+    background-image:
+      linear-gradient(rgba(0,255,136,0.04) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(0,255,136,0.04) 1px, transparent 1px);
+    background-size: 40px 40px;
+    animation: gridMove 20s linear infinite;
+  }
+  @keyframes gridMove { from { transform: translateY(0); } to { transform: translateY(40px); } }
+
+  /* LIGHTNING CANVAS */
+  #lightning-canvas { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 0; }
+
+  /* SPARK PARTICLES */
+  .spark {
+    position: absolute; pointer-events: none; z-index: 1;
+    width: 4px; height: 4px; border-radius: 50%;
+    background: var(--green);
+    box-shadow: 0 0 6px 2px var(--green);
+    animation: sparkFly 1.2s ease-out forwards;
+  }
+  @keyframes sparkFly {
+    0%   { opacity: 1; transform: translate(0,0) scale(1); }
+    100% { opacity: 0; transform: translate(var(--tx), var(--ty)) scale(0); }
+  }
+
+  .badge {
+    display: inline-block; background: rgba(0,255,136,0.1); border: 1px solid rgba(0,255,136,0.3);
+    color: var(--green); padding: .4rem 1rem; border-radius: 999px; font-size: .8rem;
+    letter-spacing: 2px; text-transform: uppercase; margin-bottom: 1.5rem;
+    position: relative; z-index: 1;
+  }
+  .hero h1 {
+    font-family: 'Press Start 2P', monospace;
+    font-size: clamp(1rem, 2.8vw, 2.2rem); font-weight: 400; line-height: 1.6;
+    position: relative; z-index: 1; max-width: 800px;
+  }
+  .hero h1 .highlight {
+    background: linear-gradient(135deg, var(--green), var(--blue));
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+  }
+  .hero p {
+    margin: 1.5rem auto; max-width: 580px; color: var(--muted); line-height: 1.7;
+    font-size: 1.05rem; position: relative; z-index: 1;
+  }
+  .hero-btns { display: flex; gap: 1rem; flex-wrap: wrap; justify-content: center; position: relative; z-index: 1; }
+  .btn-primary {
+    background: linear-gradient(135deg, var(--green), #00c88a);
+    color: #0a0e1a; font-weight: 700; padding: .75rem 2rem; border-radius: 8px;
+    text-decoration: none; transition: transform .2s, box-shadow .2s;
+    box-shadow: 0 0 20px rgba(0,255,136,0.3);
+  }
+  .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 0 30px rgba(0,255,136,0.5); }
+  .btn-outline {
+    border: 1px solid rgba(0,200,255,0.4); color: var(--blue); padding: .75rem 2rem;
+    border-radius: 8px; text-decoration: none; transition: all .2s;
+  }
+  .btn-outline:hover { background: rgba(0,200,255,0.08); border-color: var(--blue); }
+
+  .chips { display: flex; gap: .75rem; flex-wrap: wrap; justify-content: center; margin-top: 2.5rem; position: relative; z-index: 1; }
+  .chip {
+    background: var(--card); border: 1px solid rgba(255,255,255,0.07);
+    padding: .4rem .9rem; border-radius: 999px; font-size: .8rem; color: var(--muted);
+  }
+
+  /* SECTIONS */
+  section { padding: 5rem 2rem; }
+  .container { max-width: 1100px; margin: 0 auto; }
+  .section-label { color: var(--green); font-size: .8rem; letter-spacing: 3px; text-transform: uppercase; margin-bottom: .75rem; }
+  .section-title { font-size: clamp(1.6rem, 3vw, 2.4rem); font-weight: 700; margin-bottom: 1rem; }
+  .section-sub { color: var(--muted); line-height: 1.7; max-width: 600px; }
+
+  /* ABOUT */
+  .about { background: var(--dark2); }
+  .about-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 3rem; align-items: center; margin-top: 3rem; }
+  .about-stats { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+  .stat-card {
+    background: var(--card); border: 1px solid rgba(255,255,255,0.06); border-radius: 12px;
+    padding: 1.5rem; text-align: center;
+  }
+  .stat-num { font-size: 2rem; font-weight: 800; background: linear-gradient(135deg, var(--green), var(--blue)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
+  .stat-label { color: var(--muted); font-size: .85rem; margin-top: .3rem; }
+  .about-text p { color: var(--muted); line-height: 1.8; margin-bottom: 1rem; }
+
+  /* TOOLS */
+  .tools-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 1.5rem; margin-top: 3rem; }
+  .tool-card {
+    background: var(--card); border: 1px solid rgba(255,255,255,0.06); border-radius: 16px;
+    padding: 2rem; transition: transform .3s, border-color .3s, box-shadow .3s;
+    cursor: default;
+  }
+  .tool-card:hover { transform: translateY(-6px); }
+  .tool-card.esp32:hover { border-color: rgba(0,255,136,0.4); box-shadow: 0 8px 30px rgba(0,255,136,0.1); }
+  .tool-card.vscode:hover { border-color: rgba(0,122,204,0.5); box-shadow: 0 8px 30px rgba(0,122,204,0.1); }
+  .tool-card.wokwi:hover { border-color: rgba(100,220,100,0.4); box-shadow: 0 8px 30px rgba(100,220,100,0.1); }
+  .tool-card.github:hover { border-color: rgba(180,180,180,0.4); box-shadow: 0 8px 30px rgba(180,180,180,0.08); }
+
+  .tool-icon { width: 52px; height: 52px; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 1.6rem; margin-bottom: 1.2rem; }
+  .tool-card.esp32 .tool-icon { background: rgba(0,255,136,0.1); }
+  .tool-card.vscode .tool-icon { background: rgba(0,122,204,0.15); }
+  .tool-card.wokwi .tool-icon { background: rgba(100,220,100,0.12); }
+  .tool-card.github .tool-icon { background: rgba(200,200,200,0.08); }
+
+  .tool-name { font-size: 1.15rem; font-weight: 700; margin-bottom: .5rem; }
+  .tool-tag { font-size: .72rem; padding: .2rem .6rem; border-radius: 999px; margin-left: .5rem; vertical-align: middle; }
+  .tool-card.esp32 .tool-tag { background: rgba(0,255,136,0.1); color: var(--green); }
+  .tool-card.vscode .tool-tag { background: rgba(0,122,204,0.15); color: #4da6ff; }
+  .tool-card.wokwi .tool-tag { background: rgba(100,220,100,0.12); color: #7dde7d; }
+  .tool-card.github .tool-tag { background: rgba(200,200,200,0.08); color: #aaa; }
+  .tool-desc { color: var(--muted); font-size: .9rem; line-height: 1.6; margin-top: .75rem; }
+  .tool-link { display: inline-block; margin-top: 1rem; font-size: .82rem; color: var(--blue); text-decoration: none; opacity: .8; transition: opacity .2s; }
+  .tool-link:hover { opacity: 1; }
+
+  /* C LANGUAGE */
+  .clang { background: var(--dark2); }
+  .clang-inner { display: grid; grid-template-columns: 1fr 1fr; gap: 3rem; align-items: center; margin-top: 3rem; }
+  .code-block {
+    background: #0d1117; border: 1px solid rgba(0,255,136,0.15); border-radius: 14px;
+    overflow: hidden; font-family: 'Consolas', 'Courier New', monospace;
+  }
+  .code-header {
+    background: #161b22; padding: .6rem 1rem; display: flex; align-items: center; gap: .5rem;
+    border-bottom: 1px solid rgba(255,255,255,0.06);
+  }
+  .dot { width: 12px; height: 12px; border-radius: 50%; }
+  .dot.r { background: #ff5f56; } .dot.y { background: #ffbd2e; } .dot.g { background: #27c93f; }
+  .code-filename { color: var(--muted); font-size: .8rem; margin-left: .5rem; }
+  .code-body { padding: 1.5rem; font-size: .85rem; line-height: 1.8; overflow-x: auto; }
+  .c-comment { color: #6a9955; }
+  .c-kw { color: #569cd6; }
+  .c-fn { color: #dcdcaa; }
+  .c-str { color: #ce9178; }
+  .c-num { color: #b5cea8; }
+  .c-pp { color: #c586c0; }
+  .c-type { color: #4ec9b0; }
+
+  .clang-features { display: flex; flex-direction: column; gap: 1rem; }
+  .feat {
+    display: flex; align-items: flex-start; gap: 1rem;
+    background: var(--card); border: 1px solid rgba(255,255,255,0.06);
+    border-radius: 12px; padding: 1rem 1.2rem;
+  }
+  .feat-icon { font-size: 1.4rem; flex-shrink: 0; margin-top: .1rem; }
+  .feat-title { font-weight: 600; font-size: .95rem; margin-bottom: .25rem; }
+  .feat-desc { color: var(--muted); font-size: .85rem; line-height: 1.5; }
+
+  /* FOOTER */
+  footer {
+    background: var(--dark); border-top: 1px solid rgba(255,255,255,0.06);
+    text-align: center; padding: 2.5rem 2rem;
+    color: var(--muted); font-size: .85rem;
+  }
+  footer .footer-logo { font-size: 1.1rem; font-weight: 700; color: var(--green); margin-bottom: .5rem; }
+  footer span { color: var(--blue); }
+
+  /* SCROLL ANIMATIONS */
+  .fade-in { opacity: 0; transform: translateY(24px); transition: opacity .6s ease, transform .6s ease; }
+  .fade-in.visible { opacity: 1; transform: translateY(0); }
+
+  @media (max-width: 720px) {
+    .about-grid, .clang-inner { grid-template-columns: 1fr; }
+    nav ul { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <div class="logo">SENAI <span>// ELE2IT</span></div>
+  <div class="logo">Lukeines12 <span>// Lemos</span></div>
+
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <canvas id="lightning-canvas"></canvas>
+  <div class="badge">⚡ SENAI — Sistemas Eletrônicos Digitais</div>
+  <h1>Guia de <span class="highlight">introdução</span> ferramentas de <span class="highlight">SELDI</span></h1>
+  <p>Conheça as principais ferramentas utilizadas na área de Sistemas Eletrônicos Digitais — do microcontrolador ao controle de versão, tudo que você precisa para começar.</p>
+
+  <div class="chips">
+    <span class="chip">⚙️ ESP32</span>
+    <span class="chip">💻 VS Code</span>
+    <span class="chip">🔬 Wokwi</span>
+    <span class="chip">🐙 GitHub</span>
+    <span class="chip">🔤 Linguagem C</span>
+  </div>
+</section>
+
+<!-- SOBRE -->
+<section class="about" id="sobre">
+  <div class="container">
+    <div class="section-label">Sobre o Curso</div>
+    <h2 class="section-title">Formando técnicos para a era digital</h2>
+    <div class="about-grid fade-in">
+      <div class="about-text">
+        <p>O curso Técnico em Eletroeletrônica do SENAI prepara profissionais para desenvolver, programar e manter sistemas embarcados e circuitos eletrônicos modernos.</p>
+        <p>Ao longo do curso, os alunos trabalham com microcontroladores, simuladores de circuitos, ambientes de desenvolvimento e boas práticas de programação — tudo com foco em aplicações reais da indústria.</p>
+        <p>A linguagem <strong>C</strong> é a base de toda a programação do curso, amplamente utilizada em sistemas embarcados pelo mundo todo.</p>
+      </div>
+      <div class="about-stats">
+        <div class="stat-card"><div class="stat-num">C</div><div class="stat-label">Linguagem Principal</div></div>
+        <div class="stat-card"><div class="stat-num">4</div><div class="stat-label">Ferramentas Essenciais</div></div>
+        <div class="stat-card"><div class="stat-num">ESP32</div><div class="stat-label">Microcontrolador</div></div>
+        <div class="stat-card"><div class="stat-num">100%</div><div class="stat-label">Foco em Prática</div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FERRAMENTAS -->
+<section id="ferramentas">
+  <div class="container">
+    <div class="section-label">Ferramentas</div>
+    <h2 class="section-title">O kit essencial do curso</h2>
+    <p class="section-sub">Cada ferramenta foi escolhida para preparar você para o mercado de trabalho em sistemas embarcados e eletrônica digital.</p>
+    <div class="tools-grid">
+
+      <div class="tool-card esp32 fade-in">
+        <div class="tool-icon">🔌</div>
+        <div class="tool-name">ESP32 <span class="tool-tag">Hardware</span></div>
+        <p class="tool-desc">O microcontrolador principal do curso. Dual-core, Wi-Fi e Bluetooth integrados, GPIOs, ADC e muito mais. Ideal para projetos de IoT e sistemas embarcados. Programado em C via ESP-IDF ou Arduino Framework.</p>
+        <a class="tool-link" href="https://www.espressif.com/en/products/socs/esp32" target="_blank">→ Documentação oficial</a>
+      </div>
+
+      <div class="tool-card vscode fade-in">
+        <div class="tool-icon">🖥️</div>
+        <div class="tool-name">VS Code <span class="tool-tag">Editor</span></div>
+        <p class="tool-desc">O editor de código mais popular do mundo. Leve, extensível e poderoso. No curso, é utilizado com extensões para C/C++ e integração com o ESP-IDF, tornando o desenvolvimento embarcado muito mais produtivo.</p>
+        <a class="tool-link" href="https://code.visualstudio.com/" target="_blank">→ Baixar VS Code</a>
+      </div>
+
+      <div class="tool-card wokwi fade-in">
+        <div class="tool-icon">🔬</div>
+        <div class="tool-name">Wokwi <span class="tool-tag">Simulador</span></div>
+        <p class="tool-desc">Simulador online de circuitos eletrônicos com suporte ao ESP32. Permite testar e depurar código em C sem precisar do hardware físico, acelerando o aprendizado e facilitando a prototipagem de projetos.</p>
+        <a class="tool-link" href="https://wokwi.com/" target="_blank">→ Acessar Wokwi</a>
+      </div>
+
+      <div class="tool-card github fade-in">
+        <div class="tool-icon">🐙</div>
+        <div class="tool-name">GitHub <span class="tool-tag">Versionamento</span></div>
+        <p class="tool-desc">Plataforma de controle de versão baseada em Git. No curso, é usada para salvar o histórico dos projetos, colaborar em equipe e construir um portfólio profissional — habilidade essencial no mercado atual.</p>
+        <a class="tool-link" href="https://github.com/" target="_blank">→ Acessar GitHub</a>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- LINGUAGEM C -->
+<section class="clang" id="linguagem">
+  <div class="container">
+    <div class="section-label">Linguagem do Curso</div>
+    <h2 class="section-title">Programando em C</h2>
+    <div class="clang-inner">
+      <div class="code-block fade-in">
+        <div class="code-header">
+          <div class="dot r"></div><div class="dot y"></div><div class="dot g"></div>
+          <span class="code-filename">main.c — ESP32 Blink</span>
+        </div>
+        <div class="code-body"><pre><span class="c-pp">#include</span> <span class="c-str">"freertos/FreeRTOS.h"</span>
+<span class="c-pp">#include</span> <span class="c-str">"freertos/task.h"</span>
+<span class="c-pp">#include</span> <span class="c-str">"driver/gpio.h"</span>
+
+<span class="c-pp">#define</span> LED_PIN  <span class="c-num">2</span>   <span class="c-comment">// GPIO2 do ESP32</span>
+
+<span class="c-type">void</span> <span class="c-fn">app_main</span>(<span class="c-type">void</span>) {
+    <span class="c-comment">// Configura o pino como saída</span>
+    <span class="c-fn">gpio_set_direction</span>(LED_PIN,
+        GPIO_MODE_OUTPUT);
+
+    <span class="c-kw">while</span> (<span class="c-num">1</span>) {
+        <span class="c-fn">gpio_set_level</span>(LED_PIN, <span class="c-num">1</span>); <span class="c-comment">// Liga</span>
+        <span class="c-fn">vTaskDelay</span>(<span class="c-num">1000</span> / portTICK_PERIOD_MS);
+
+        <span class="c-fn">gpio_set_level</span>(LED_PIN, <span class="c-num">0</span>); <span class="c-comment">// Desliga</span>
+        <span class="c-fn">vTaskDelay</span>(<span class="c-num">1000</span> / portTICK_PERIOD_MS);
+    }
+}</pre></div>
+      </div>
+
+      <div class="clang-features fade-in">
+        <div class="feat">
+          <div class="feat-icon">⚡</div>
+          <div>
+            <div class="feat-title">Alta performance</div>
+            <div class="feat-desc">C é compilada diretamente para código de máquina, o que a torna ideal para sistemas embarcados com recursos limitados como o ESP32.</div>
+          </div>
+        </div>
+        <div class="feat">
+          <div class="feat-icon">🔧</div>
+          <div>
+            <div class="feat-title">Controle de hardware</div>
+            <div class="feat-desc">Acesso direto a registradores, GPIOs, interrupções e periféricos. O C permite controlar o hardware com precisão e eficiência.</div>
+          </div>
+        </div>
+        <div class="feat">
+          <div class="feat-icon">🌍</div>
+          <div>
+            <div class="feat-title">Padrão da indústria</div>
+            <div class="feat-desc">A linguagem C é amplamente utilizada em sistemas embarcados, automação industrial, telecomunicações e eletrônica ao redor do mundo.</div>
+          </div>
+        </div>
+        <div class="feat">
+          <div class="feat-icon">📚</div>
+          <div>
+            <div class="feat-title">Base sólida</div>
+            <div class="feat-desc">Aprender C abre portas para outras linguagens como C++, Python e Rust — uma base excelente para qualquer desenvolvedor de sistemas.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-logo">SENAI <span>// ELE2IT</span></div>
+  <p>Material introdutório para alunos do curso Técnico em Eletroeletrônica.</p>
+  <p style="margin-top:.5rem; font-size:.78rem; opacity:.5;">Desenvolvido para fins educacionais · ESP32 · C · VS Code · Wokwi · GitHub</p>
+  <p style="margin-top:.5rem; font-size:.78rem; opacity:.4;">GitHub: Lukeines12</p>
+</footer>
+
+<script>
+  // Scroll animations
+  const obs = new IntersectionObserver(entries => {
+    entries.forEach((e, i) => {
+      if (e.isIntersecting) {
+        setTimeout(() => e.target.classList.add('visible'), i * 120);
+        obs.unobserve(e.target);
+      }
+    });
+  }, { threshold: 0.1 });
+  document.querySelectorAll('.fade-in').forEach(el => obs.observe(el));
+
+  // ⚡ LIGHTNING SYSTEM
+  const canvas = document.getElementById('lightning-canvas');
+  const ctx = canvas.getContext('2d');
+  const hero = canvas.parentElement;
+
+  function resize() {
+    canvas.width = hero.offsetWidth;
+    canvas.height = hero.offsetHeight;
+  }
+  resize();
+  window.addEventListener('resize', resize);
+
+  // Lightning bolt generator (recursive branching)
+  function bolt(x1, y1, x2, y2, rough, depth) {
+    if (depth <= 0 || Math.hypot(x2-x1, y2-y1) < 4) {
+      ctx.moveTo(x1, y1);
+      ctx.lineTo(x2, y2);
+      return;
+    }
+    const mx = (x1+x2)/2 + (Math.random()-.5)*rough;
+    const my = (y1+y2)/2 + (Math.random()-.5)*rough;
+    bolt(x1, y1, mx, my, rough*.6, depth-1);
+    bolt(mx, my, x2, y2, rough*.6, depth-1);
+    // Random branch
+    if (depth > 2 && Math.random() < 0.4) {
+      const bx = mx + (Math.random()-.5)*rough*2;
+      const by = my + Math.random()*rough*2;
+      ctx.save();
+      ctx.globalAlpha *= 0.5;
+      bolt(mx, my, bx, by, rough*.5, depth-2);
+      ctx.restore();
+    }
+  }
+
+  function drawLightning() {
+    const w = canvas.width, h = canvas.height;
+    // Start from random top edge point, end toward bottom
+    const x1 = Math.random()*w;
+    const y1 = 0;
+    const x2 = x1 + (Math.random()-.5)*300;
+    const y2 = h * (.4 + Math.random()*.5);
+
+    // Glow pass
+    ctx.save();
+    ctx.beginPath();
+    ctx.strokeStyle = `rgba(0,255,136,0.15)`;
+    ctx.lineWidth = 8;
+    ctx.shadowColor = '#00ff88';
+    ctx.shadowBlur = 20;
+    ctx.globalAlpha = 0.6;
+    bolt(x1, y1, x2, y2, 80, 7);
+    ctx.stroke();
+
+    // Core pass
+    ctx.beginPath();
+    ctx.strokeStyle = `rgba(180,255,220,0.9)`;
+    ctx.lineWidth = 1.5;
+    ctx.shadowBlur = 12;
+    ctx.globalAlpha = 0.95;
+    bolt(x1, y1, x2, y2, 80, 7);
+    ctx.stroke();
+    ctx.restore();
+
+    // Spawn sparks at end point
+    spawnSparks(x2, y2);
+  }
+
+  function spawnSparks(x, y) {
+    for (let i = 0; i < 6; i++) {
+      const s = document.createElement('div');
+      s.className = 'spark';
+      const angle = Math.random()*Math.PI*2;
+      const dist = 20 + Math.random()*50;
+      s.style.left = (x + canvas.offsetLeft) + 'px';
+      s.style.top  = (y + canvas.offsetTop)  + 'px';
+      s.style.setProperty('--tx', Math.cos(angle)*dist + 'px');
+      s.style.setProperty('--ty', Math.sin(angle)*dist + 'px');
+      s.style.background = Math.random() > .5 ? '#00ff88' : '#00c8ff';
+      s.style.boxShadow  = `0 0 6px 2px ${Math.random() > .5 ? '#00ff88' : '#00c8ff'}`;
+      hero.appendChild(s);
+      setTimeout(() => s.remove(), 1200);
+    }
+  }
+
+  // Flash effect: draw, hold briefly, fade out
+  function flashBolt() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    drawLightning();
+    // Optional second bolt
+    if (Math.random() < 0.35) setTimeout(drawLightning, 60);
+    // Fade out
+    let alpha = 1;
+    const fade = setInterval(() => {
+      alpha -= 0.08;
+      if (alpha <= 0) { clearInterval(fade); ctx.clearRect(0,0,canvas.width,canvas.height); }
+      else {
+        ctx.globalAlpha = alpha;
+        // redraw handled by next frame; just dim
+      }
+    }, 30);
+  }
+
+  // Track cursor inside hero
+  let mouse = null;
+  let moving = false;
+  let moveTimer = null;
+
+  hero.addEventListener('mousemove', e => {
+    const rect = hero.getBoundingClientRect();
+    mouse = { x: e.clientX - rect.left, y: e.clientY - rect.top };
+    moving = true;
+    clearTimeout(moveTimer);
+    moveTimer = setTimeout(() => { moving = false; }, 400);
+  });
+
+  hero.addEventListener('mouseleave', () => { mouse = null; moving = false; });
+
+  // Draw lightning toward cursor if moving, else random
+  function drawLightningToTarget() {
+    const w = canvas.width, h = canvas.height;
+    let x2, y2;
+
+    if (mouse && moving) {
+      // Aim near cursor with slight randomness
+      x2 = mouse.x + (Math.random()-.5)*40;
+      y2 = mouse.y + (Math.random()-.5)*40;
+    } else {
+      x2 = x1_rand();
+      y2 = h * (.4 + Math.random()*.5);
+    }
+
+    const x1 = x2 + (Math.random()-.5)*200;
+    const y1 = Math.random() < .7 ? 0 : Math.random()*h*.3;
+
+    ctx.save();
+    ctx.beginPath();
+    ctx.strokeStyle = `rgba(0,255,136,0.15)`;
+    ctx.lineWidth = 8;
+    ctx.shadowColor = '#00ff88';
+    ctx.shadowBlur = 20;
+    ctx.globalAlpha = 0.6;
+    bolt(x1, y1, x2, y2, 80, 7);
+    ctx.stroke();
+
+    ctx.beginPath();
+    ctx.strokeStyle = `rgba(180,255,220,0.9)`;
+    ctx.lineWidth = 1.5;
+    ctx.shadowBlur = 12;
+    ctx.globalAlpha = 0.95;
+    bolt(x1, y1, x2, y2, 80, 7);
+    ctx.stroke();
+    ctx.restore();
+
+    spawnSparks(x2, y2);
+  }
+
+  function x1_rand() { return Math.random()*canvas.width; }
+
+  function flashBoltSmart() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    drawLightningToTarget();
+    if (Math.random() < 0.35) setTimeout(drawLightningToTarget, 60);
+    let alpha = 1;
+    const fade = setInterval(() => {
+      alpha -= 0.08;
+      if (alpha <= 0) { clearInterval(fade); ctx.clearRect(0,0,canvas.width,canvas.height); }
+    }, 30);
+  }
+
+  // Schedule: slower when moving, normal when idle
+  function scheduleBolt() {
+    const delay = moving
+      ? 3500 + Math.random()*3000   // slower while cursor moves
+      : 1500 + Math.random()*3500;  // normal when idle
+    setTimeout(() => { flashBoltSmart(); scheduleBolt(); }, delay);
+  }
+  scheduleBolt();
+</script>
+</body>
+</html>
